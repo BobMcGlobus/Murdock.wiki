@@ -1,0 +1,88 @@
+# Installation
+
+Murdock ships as a Home Assistant add-on and as a standalone container —
+same image, same Web UI, same database layout.
+
+## Option A — Home Assistant add-on (recommended for HAOS)
+
+1. **Settings → Add-ons → Add-on Store → ⋮ → Repositories** and add
+   `https://github.com/BobMcGlobus/Murdock`.
+2. Refresh the store, open **Murdock**, click **Install** (the image is
+   built locally on first install — give it a few minutes).
+3. **Configuration** tab:
+   - `stt_backend`: `upstream` (local Wyoming STT) or `voxtral`
+     (Mistral Cloud, needs `mistral_api_key`)
+   - `upstream_uri`: your STT server, e.g. `tcp://core-whisper:10300`
+   - `mqtt_enabled`: leave `true` — with the Mosquitto add-on installed
+     the broker is **auto-wired** (host, port, credentials), nothing to
+     enter.
+4. **Start** the add-on, then **Open Web UI** (served through ingress —
+   no extra port needed).
+
+Updates appear in HA's normal update flow whenever a new version is
+released; the add-on's `/data` volume (speakers, settings, models)
+survives updates and reinstalls.
+
+> **Microphone note:** HA ingress serves the UI over plain HTTP, so the
+> browser microphone (`getUserMedia`) is unavailable inside the add-on
+> panel. Use file upload or [train over your voice satellite](Training)
+> instead — the UI detects this and guides you.
+
+## Option B — docker-compose (Unraid, NAS, any Docker host)
+
+Using the prebuilt multi-arch image:
+
+```yaml
+services:
+  murdock:
+    image: ghcr.io/bobmcglobus/murdock:latest
+    container_name: murdock
+    ports:
+      - "10350:10350"   # Wyoming — HA connects here
+      - "8099:8099"     # Web UI
+    volumes:
+      - murdock_data:/app/data
+      - murdock_models:/app/models
+    environment:
+      - UPSTREAM_URI=tcp://<your-stt-host>:10300
+      # Optional MQTT bootstrap (also configurable in the Web UI):
+      # - MQTT_ENABLED=true
+      # - MQTT_HOST=192.168.1.100
+      # - MQTT_USERNAME=...
+      # - MQTT_PASSWORD=...
+    restart: unless-stopped
+
+volumes:
+  murdock_data:
+  murdock_models:
+```
+
+Or build from source: clone the repo and `docker compose up -d` (uses
+`Dockerfile.standalone`). The CAM++ and Silero VAD models (~30 MB) are
+baked into the image at build time and re-downloaded at startup if
+missing.
+
+## Wire it into Home Assistant
+
+1. HA usually auto-discovers Murdock as a Wyoming service; otherwise add
+   **Settings → Devices & Services → Add Integration → Wyoming Protocol**
+   with host + port `10350`.
+2. In your **Assist pipeline**, select `murdock-proxy` as the
+   speech-to-text engine.
+3. Set up the [MQTT integration](MQTT-Integration) for the speaker
+   sensors and context push.
+
+## Env vars (bootstrap only)
+
+Everything except these is configured in the Web UI and persisted in the
+database:
+
+| Variable | Default | Description |
+|---|---|---|
+| `LISTEN_URI` | `tcp://0.0.0.0:10350` | Wyoming bind address |
+| `UPSTREAM_URI` | `tcp://localhost:10300` | Upstream STT engine |
+| `WEB_PORT` | `8099` | Web UI port |
+| `STT_BACKEND` | `upstream` | `upstream` or `voxtral` |
+| `MQTT_*` | — | broker bootstrap (host, port, username, password) |
+| `ADVERTISED_LANGUAGES` | — | e.g. `de,en`; empty = auto-detect |
+| `LOG_LEVEL` | `info` | `debug` / `info` / `warning` / `error` |
