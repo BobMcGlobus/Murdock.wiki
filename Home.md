@@ -25,17 +25,7 @@ can personalise its answers.
 
 ## At a glance
 
-```
-Voice Satellite → Wake Word → [Murdock Proxy] → STT Engine → HA Assist Pipeline
-                                    │
-                                    ├─ CAM++ embedding (CPU, onnxruntime)
-                                    ├─ Adaptive speaker extraction
-                                    ├─ sqlite-vec KNN (cosine distance)
-                                    ├─ Confidence calibration (Platt scaling)
-                                    ├─ Liveness heuristics (TV rejection)
-                                    ├─ Per-satellite thresholds + media-aware gating
-                                    └─ MQTT (discovery out, context in) · HA REST (legacy)
-```
+![How Murdock works](https://raw.githubusercontent.com/BobMcGlobus/Murdock/main/docs/how-murdock-works.svg)
 
 A known speaker's command is forwarded to the STT engine; the speaker
 name, role and a **calibrated confidence** appear as auto-discovered

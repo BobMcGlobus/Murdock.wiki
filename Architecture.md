@@ -1,5 +1,7 @@
 # Architecture
 
+![How Murdock works](https://raw.githubusercontent.com/BobMcGlobus/Murdock/main/docs/how-murdock-works.svg)
+
 ## The pipeline
 
 Murdock registers as a Wyoming ASR provider. HA streams satellite audio
