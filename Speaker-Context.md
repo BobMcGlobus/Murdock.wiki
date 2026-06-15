@@ -78,10 +78,16 @@ split is the template choice): `{{ transcript }}` (alias `{{ tts }}`),
 `{{ distance }}`, `{{ nearest }}`, `{{ satellite }}`. Unknown
 placeholders render empty.
 
-- ✅ The speaker is always correct and current, every turn, no broker.
+- ✅ The speaker is always correct and current, every turn.
 - ⚠️ The command text is no longer clean, so HA's **local intent
   matching no longer matches** — every command goes to the LLM. Use this
   only when an LLM handles all commands.
+
+> **MQTT is not switched off in this mode.** The delivery mode only
+> controls how the *conversation agent* gets the speaker. As long as MQTT
+> is enabled, the `sensor.murdock_*` entities keep publishing in **both**
+> modes — your dashboards and automations work either way; transcript
+> mode simply doesn't depend on them for the LLM hand-off.
 
 Put the *interpretation rule* in your (static, cache-friendly) system
 prompt, e.g. *"Lines after `------` are recognition metadata from the
