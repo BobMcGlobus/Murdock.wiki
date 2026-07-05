@@ -72,6 +72,30 @@ missing.
 3. Set up the [MQTT integration](MQTT-Integration) for the speaker
    sensors and context push.
 
+## STT backends
+
+Murdock obtains its transcripts from one of three backends
+(**Settings → STT backend** in the Web UI):
+
+| Backend | What it is | Notes |
+|---|---|---|
+| **Upstream (Wyoming)** | any Wyoming STT server (faster-whisper, wyoming-whisper, …) | streams live while you speak — lowest latency, fully local |
+| **Voxtral** | Mistral Cloud API | model selectable: `voxtral-mini-latest` (fast) / `voxtral-small-latest` (more accurate) |
+| **OpenAI-compatible** | any `/v1/audio/transcriptions` endpoint | OpenAI (`https://api.openai.com` + `gpt-4o-transcribe`), Groq (`https://api.groq.com/openai` + `whisper-large-v3-turbo`), or a local server such as speaches (`http://host:8000`, key may stay empty) |
+
+Two companions for the cloud backends:
+
+- **Local fallback** — when the cloud call fails (internet down,
+  provider outage), the buffered audio is transcribed one-shot over the
+  Wyoming upstream instead of returning an empty transcript. Opt-in;
+  needs a reachable `upstream_uri`.
+- **A/B shadow engine** — transcribe every utterance with a *second*
+  engine in the background (another Wyoming server, another Voxtral
+  model, or another OpenAI-compatible endpoint). The shadow result is
+  never returned to Home Assistant — it appears next to the primary
+  transcript in the recognition log, with differing results highlighted,
+  so you can compare two engines on your real commands before switching.
+
 ## Env vars (bootstrap only)
 
 Everything except these is configured in the Web UI and persisted in the
