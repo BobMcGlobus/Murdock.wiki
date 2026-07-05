@@ -81,7 +81,7 @@ Murdock obtains its transcripts from one of three backends
 |---|---|---|
 | **Upstream (Wyoming)** | any Wyoming STT server (faster-whisper, wyoming-whisper, …) | streams live while you speak — lowest latency, fully local |
 | **Voxtral** | Mistral Cloud API | model selectable: `voxtral-mini-latest` (fast) / `voxtral-small-latest` (more accurate) |
-| **OpenAI-compatible** | any `/v1/audio/transcriptions` endpoint | OpenAI (`https://api.openai.com` + `gpt-4o-transcribe`), Groq (`https://api.groq.com/openai` + `whisper-large-v3-turbo`), or a local server such as speaches (`http://host:8000`, key may stay empty) |
+| **OpenAI-compatible** | any `/v1/audio/transcriptions` endpoint | OpenAI (`https://api.openai.com` + `gpt-4o-transcribe`), Groq (`https://api.groq.com/openai` + `whisper-large-v3-turbo`), OpenRouter (`https://openrouter.ai` + `openai/whisper-large-v3-turbo` — deviating request format is auto-detected, and OpenRouter routes to Groq's fast inference without a Groq account), or a local server such as speaches (`http://host:8000`, key may stay empty) |
 
 Two companions for the cloud backends:
 
