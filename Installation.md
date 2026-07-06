@@ -96,6 +96,28 @@ Two companions for the cloud backends:
   transcript in the recognition log, with differing results highlighted,
   so you can compare two engines on your real commands before switching.
 
+### Transcript quality tiers (all opt-in)
+
+Three independently toggleable weapons against systematic
+misrecognitions (custom names like "Fehenlichter"):
+
+1. **Custom vocabulary** — your terms are sent to whisper-family cloud
+   backends as the OpenAI `prompt` field, fixing them at the source.
+   Not supported by Voxtral/OpenRouter (silently skipped there); for a
+   local wyoming-faster-whisper set `initial_prompt` on that container.
+2. **Correction dictionary** — one entry per line:
+   `fehlende Lichter -> Fehenlichter` replaces deterministically (keeps
+   HA's local intent matching working), `Bad-Lightstrip ~> Bed-Lightstrip`
+   annotates the transcript with `[oder: …]` for an LLM agent.
+   Case-insensitive, word-boundary matching; `#` comments.
+3. **Dual transcript** — requires a configured shadow engine: the shadow
+   runs *blocking* in parallel and both readings are merged, marking
+   disagreements inline as `primary [oder: shadow]`. Engines fail on
+   different words, so the union beats either alone. Costs the slower
+   engine's latency (shadow capped at 6 s) and breaks rigid intent
+   matching — for LLM setups. The dictionary is applied to both sides
+   *before* the merge, so corrected terms produce no false disagreement.
+
 ## Env vars (bootstrap only)
 
 Everything except these is configured in the Web UI and persisted in the
