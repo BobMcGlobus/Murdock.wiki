@@ -18,6 +18,32 @@ the integration alongside them, or not at all.
 | **Speaker sensors** | Per satellite, with confidence, distance, nearest speaker, margin, weight and role |
 | **`async_get_speaker()`** | Other integrations read the speaker directly, bypassing the model entirely |
 
+## How recognitions reach the integration
+
+Murdock has **two** delivery paths, and the integration consumes both —
+this matters, because they are not interchangeable:
+
+| Path | Fed by | Needs |
+|---|---|---|
+| HA event bus (`speaker_recognition_detected`) | Murdock's REST push | a long-lived token in Murdock's *Settings → Home Assistant* |
+| MQTT topic `<prefix>/event/recognition` | Murdock's MQTT client | a broker (auto-wired in the add-on) |
+
+An MQTT message is **not** a Home Assistant event. Integration 0.1.x only
+listened on the event bus, so the recommended token-free MQTT setup
+delivered nothing at all — fixed in **0.2.0**, which subscribes to the
+topic as well. Running both is fine; duplicates are dropped by satellite
+and timestamp.
+
+`sensor.murdock_delivery_path` tells you which transports are actually
+live (`mqtt+event`, `event (waiting)`, …). Check it first whenever the
+speaker stays `unbekannt`.
+
+**Timing:** Home Assistant starts the intent stage — where the prompt is
+built — about a millisecond after receiving the transcript. Murdock
+therefore publishes the recognition *and waits for it* before answering
+the satellite (add-on 0.8.1+). Older add-ons published afterwards, so the
+speaker only became visible one turn later.
+
 ## Install
 
 1. **Get the files.** Download `murdock-integration-<version>.zip` from the
@@ -161,6 +187,8 @@ tone; data integrity has to bypass the model.
 | Prompt always says `unbekannt` | Satellite unmapped, or the recognition event isn't arriving: check *Settings → Home Assistant* in Murdock's Web UI (the add-on wires this via the supervisor token automatically) |
 | Speaker is right but room is wrong | Satellite mapped to the wrong `assist_satellite` entity |
 | `TypeError: '<' not supported between instances of 'str' and 'ComputedNameType'` | Integration 0.1.0 on HA 2026.7+ — update to 0.1.1 |
+| Murdock's log shows a hit, the sensor stays `unbekannt` | No delivery path is live. Check `sensor.murdock_delivery_path`: on MQTT you need integration 0.2.0+, on REST a token in Murdock's HA settings |
+| Sensor shows the speaker, but the prompt said `unbekannt` for that turn | Add-on older than 0.8.1 — it published after answering, losing the race against the intent stage |
 
 Vocabulary mirroring is best-effort by design: if it fails, it logs and
 the speaker path keeps working. A mirroring problem should never cost you
