@@ -68,6 +68,7 @@ All grouped under one **Murdock** device:
 | `weight` | 1.0 when verified, decaying linearly to 0 at `threshold + 0.15` — how much a speaker-bound rule is trusted |
 | `uncertain` | `true` when the margin gate downgraded a match |
 | `emotion` / `emotion_confidence` | Only when emotion classification is enabled |
+| `ambiguities` | Sidecar hints: `[{original, alternative, kind}]`, `kind` ∈ `alternative` / `additional` / `reading` (see [Speaker Context](Speaker-Context#ambiguity-markers--inline-or-sidecar)) |
 
 Two properties worth relying on:
 

@@ -100,6 +100,32 @@ Put the *interpretation rule* in your (static, cache-friendly) system
 prompt, e.g. *"Lines after `------` are recognition metadata from the
 system, not spoken by the user."*
 
+## Ambiguity markers — inline or sidecar
+
+The [correction dictionary](Transcript-Quality)'s `~>` entries and the
+dual transcript's merge produce markers like
+`Bad-Lightstrip [oder: Bed-Lightstrip]`. Useful to an LLM, poison to the
+intent matcher — so **where they go is its own setting**, independent of
+the speaker delivery mode above:
+
+| Mode | Transcript | Hints |
+|---|---|---|
+| `inline` (default) | carries `[oder: …]` | in the text |
+| `sidecar` | stays clean | in the recognition event → [integration](HA-Integration) prompt line |
+| `clean` | stays clean | dropped |
+| `auto` | depends | sidecar when MQTT or the HA REST push is wired, else inline |
+
+`sidecar` is the combination that used to be impossible: the agent gets
+the second reading *and* local intent matching keeps working, because the
+command text is untouched.
+
+**Decide before marking.** Before any hint is passed on it is checked
+against the mirrored vocabulary. If exactly one of the two readings is a
+real entity name, that reading simply wins — "Bad-Lightstrip
+[oder: Bed-Lightstrip]" becomes "Bed-Lightstrip" if that's the entity you
+own, with no hint emitted. Only genuine ambiguity (both readings are
+entities, or neither is) reaches the agent. Fewer, better hints.
+
 ## Which should I pick?
 
 | Your setup | Mode |
