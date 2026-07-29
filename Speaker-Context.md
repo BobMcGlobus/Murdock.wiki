@@ -102,7 +102,7 @@ system, not spoken by the user."*
 
 ## Ambiguity markers — inline or sidecar
 
-The [correction dictionary](Transcript-Quality)'s `~>` entries and the
+The [correction dictionary](Installation#transcript-quality-tiers-all-opt-in)'s `~>` entries and the
 dual transcript's merge produce markers like
 `Bad-Lightstrip [oder: Bed-Lightstrip]`. Useful to an LLM, poison to the
 intent matcher — so **where they go is its own setting**, independent of
