@@ -25,6 +25,42 @@ set up, every satellite appears under **Per-satellite thresholds** with
 its own override. Two satellites in the same room are tuned separately
 (the entity id, not the room, is the key).
 
+## Margin gate
+
+The threshold answers *"is this voice close enough to Jonas?"* — it does
+**not** ask *"is it closer to Jonas than to anyone else?"* With two
+similar-sounding household members, a distance under the threshold can be
+a coin flip.
+
+The **margin gate** (default **0**, i.e. off) adds that second question:
+the gap between the best and the second-best speaker must reach a
+minimum, otherwise the result is **`unsicher`** instead of a match.
+
+```
+best:   Jonas   d=0.31
+second: Nils    d=0.35     margin = 0.04
+gate = 0.10                → uncertain (not a match)
+```
+
+Effects of an uncertain result:
+
+- the transcript is still forwarded (or blocked, following
+  `require_speaker_match` — same as an unknown voice)
+- the recognition log records outcome `uncertain-forwarded` /
+  `blocked-uncertain` together with the measured margin
+- the event fires with `speaker: null`, `uncertain: true` and
+  `reason: "uncertain"`; the [integration](HA-Integration) turns that into
+  `Sprecher: unsicher`
+- the sample is **not** filed in the unknown postbox — it's a near-match
+  of an enrolled voice, not a stranger
+- the early-match shortcut is skipped, so the full verify decides
+
+Start around **0.05–0.10** if two people in your household get confused;
+leave it at 0 if everyone sounds clearly different. Look at
+`all_distances` in the recognition log to see how much room you actually
+have. Per-satellite overrides exist via the API
+(`PATCH /api/settings/satellite-margin-gates`).
+
 ## Adaptive speaker extraction
 
 When an utterance contains more than one voice (you + TV, or two

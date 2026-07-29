@@ -37,6 +37,48 @@ All grouped under one **Murdock** device:
 | `murdock/context/<room>/presence` | HA → Murdock | `{"present": true}` (retain!) |
 | `murdock/context/<room>/tv` | HA → Murdock | legacy single-TV topic (retain!) |
 
+## Recognition event payload
+
+`murdock/event/recognition` (MQTT) and the HA event
+`speaker_recognition_detected` (REST) carry the **same** JSON shape.
+
+```json
+{
+  "speaker": "Jonas",
+  "confidence": 0.9432,
+  "satellite_id": "wohnzimmer",
+  "is_known": true,
+  "timestamp": 1785000000.12,
+  "distance": 0.31,
+  "threshold": 0.38,
+  "nearest_speaker": "Nils",
+  "nearest_distance": 0.61,
+  "margin": 0.30,
+  "weight": 1.0,
+  "role": "admin"
+}
+```
+
+| Field | Meaning |
+|---|---|
+| `speaker` | Name on a verified match, **`null`** otherwise |
+| `reason` | Only when `speaker` is null: `unknown`, `uncertain`, `tv-noise`, `early-reject`, `short`, `no-speakers`, `embed-failed` |
+| `nearest_speaker` / `nearest_distance` | On a match the **runner-up**; otherwise the closest candidate |
+| `margin` | `nearest_distance − distance` — input to the [margin gate](Tuning#margin-gate) |
+| `weight` | 1.0 when verified, decaying linearly to 0 at `threshold + 0.15` — how much a speaker-bound rule is trusted |
+| `uncertain` | `true` when the margin gate downgraded a match |
+| `emotion` / `emotion_confidence` | Only when emotion classification is enabled |
+
+Two properties worth relying on:
+
+- **The event fires on every completed utterance**, including
+  non-recognitions. Before 0.8.0 a blocked or unknown utterance left the
+  previous speaker standing until something else overwrote it.
+- **`speaker` is null rather than a sentinel string.** Automations written
+  against `"unknown"` / `"tv-noise"` in `speaker` need to read `reason`
+  instead (⚠️ changed in 0.8.0). The MQTT **sensor** states are
+  unchanged — only the JSON event moved.
+
 Inbound **context** topics must be published with `retain: true` so
 Murdock picks up the last state immediately after a (re)connect. The
 momentary `active_satellite` signal needs no retain.

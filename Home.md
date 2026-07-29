@@ -11,7 +11,8 @@ can personalise its answers.
 | Page | What's in it |
 |---|---|
 | [Installation](Installation) | HA add-on and docker-compose setup |
-| [MQTT Integration](MQTT-Integration) | Auto-discovery, context push, satellite identification, all topics |
+| [HA Integration](HA-Integration) | The custom component: per-turn speaker via LLM API, vocabulary mirroring, sensors |
+| [MQTT Integration](MQTT-Integration) | Auto-discovery, context push, satellite identification, all topics, event payload |
 | [Speaker Context](Speaker-Context) | Getting the recognised speaker to your LLM — delivery modes and the local-intent trade-off |
 | [Training](Training) | Enrolling speakers — browser, upload, and over the voice satellite |
 | [Tuning](Tuning) | Thresholds, extraction, calibration, media-restriction matrix, threshold recommendation |

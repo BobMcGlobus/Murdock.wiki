@@ -1,0 +1,168 @@
+# Home Assistant custom integration
+
+Since **0.8.0** Murdock ships a companion HA integration
+(`custom_components/murdock`). It solves the one problem MQTT and the
+system prompt can't: getting the speaker to your conversation agent
+**fresh on every turn**, without touching the transcript.
+
+The integration is **purely additive** — MQTT, the REST `input_text`
+path and the token setup all keep working exactly as before. You can run
+the integration alongside them, or not at all.
+
+## What it gives you
+
+| Capability | Why it matters |
+|---|---|
+| **LLM API "Murdock"** | One prompt line per turn, rebuilt by HA on every request — no cache staleness, no transcript pollution |
+| **Vocabulary mirroring** | Your entity/area/floor names and aliases feed the STT bias prompt, so "Bett-Lightstrip" stops becoming "Bad-Lightstrip" |
+| **Speaker sensors** | Per satellite, with confidence, distance, nearest speaker, margin, weight and role |
+| **`async_get_speaker()`** | Other integrations read the speaker directly, bypassing the model entirely |
+
+## Install
+
+1. **Get the files.** Download `murdock-integration-<version>.zip` from the
+   [latest release](https://github.com/BobMcGlobus/Murdock/releases) and
+   unpack it so you end up with `/config/custom_components/murdock/`.
+   (Equivalent: copy that folder out of the repository.)
+
+2. **Make Murdock's API reachable.** The integration talks to Murdock's
+   REST API over HTTP. In the add-on the Web UI port is unpublished by
+   default, because ingress covers the browser:
+
+   *Murdock add-on → Configuration → Network* → set port **8099** →
+   restart the add-on.
+
+   Ingress alone is **not** enough — it authenticates browser sessions,
+   not integration calls. docker-compose users already publish 8099.
+
+3. **Restart Home Assistant** (a custom component is only picked up at
+   startup).
+
+4. **Add the integration.** *Settings → Devices & Services → Add
+   integration → Murdock*. Enter `http://<ha-host>:8099`. The flow tests
+   the connection, reads the version, and offers the satellite IDs
+   Murdock has already seen in its recognition log.
+
+5. **Map your satellites.** For each Murdock satellite ID pick the
+   matching `assist_satellite` entity. Repeat via the *"Map another
+   satellite"* checkbox.
+
+6. **Enable the LLM API.** *Settings → Voice assistants → your agent →
+   LLM APIs* → tick **Murdock** (next to "Assist" and any others).
+
+## The prompt line
+
+Every turn the agent receives:
+
+```
+Sprecher: Jonas (Konfidenz 0.94, Satellit Wohnzimmer) — Rolle: admin
+Die Zeile "Sprecher:" nennt die per Stimmerkennung identifizierte Person.
+Steht dort "unbekannt" oder "unsicher", nimm nicht an, dass es der
+Hauptnutzer ist — frage nach, bevor du etwas Personenbezogenes tust oder
+speicherst.
+```
+
+The line is **never omitted**. With no recognition, a stale one, or an
+ambiguous one it reads `Sprecher: unbekannt` or `Sprecher: unsicher`
+explicitly — a *missing* hint would be read by the model as "no
+objections, probably the main user", which is exactly the failure mode
+we're avoiding.
+
+Why per turn works here: Home Assistant calls the LLM API afresh for
+every user message, so the prompt is rebuilt each time. That's the
+mechanism `extra_system_prompt` lacks — it's set once per conversation.
+
+## Satellite mapping — why it's manual
+
+Murdock thinks in Wyoming satellite IDs; the conversation request carries
+an HA `device_id`. Nothing reliably connects the two, so the integration
+never guesses:
+
+1. **Direct hit** — the mapped `assist_satellite` entity's device matches
+   the requesting `device_id`.
+2. **Area fallback** — the requesting device sits in the same area as a
+   mapped satellite. This survives device-registry IDs changing when a
+   satellite is re-paired.
+3. Otherwise → `unbekannt`.
+
+A wrong mapping would mean *right speaker, wrong room* — worse than no
+answer, so an unmapped satellite is simply unknown.
+
+## Freshness window
+
+Default **30 s**, configurable. A recognition older than that counts as
+`unbekannt` for the prompt line and for `async_get_speaker()`. The
+sensors deliberately keep showing the last known speaker, so a dashboard
+doesn't flicker to "unbekannt" between commands.
+
+## Vocabulary mirroring
+
+Only entities **exposed to the voice assistant** are mirrored — that flag
+describes exactly the set people talk about. Mirroring the whole registry
+would inflate the fuzzy index and make false replacements *more* likely
+on noisy input.
+
+Pushed with a 5 s debounce (a bulk rename lands as one snapshot), payload
+`{version, generated_at, entities[{entity_id, name, aliases, area, floor,
+domain}], areas, floors}`.
+
+Murdock stores each push as a **versioned snapshot** and keeps using the
+latest one when HA is unreachable — source, not dependency. The terms
+feed the STT vocabulary prompt (capped at 25, priority: entity names →
+aliases → areas → floors) and are combined with anything you typed
+manually under *Settings → STT backend → Transcript quality*.
+
+Turn it off in the integration's options if you'd rather curate the
+vocabulary by hand.
+
+## Entities
+
+Per mapped satellite:
+
+- `sensor.murdock_<satellite>_speaker` — state is the speaker name,
+  `unsicher`, or `unbekannt`. Attributes: `confidence`, `distance`,
+  `nearest_speaker`, `nearest_distance`, `margin`, `weight`, `role`,
+  `uncertain`, `reason`, `recognized_at`, `satellite_id`.
+
+Proxy diagnostics:
+
+- `binary_sensor.murdock_connection`
+- `sensor.murdock_last_recognition` (timestamp)
+- `sensor.murdock_vocabulary_version`
+
+> These are a **dashboard by-product**. Automations and other
+> integrations should use `async_get_speaker()` or the dispatcher signal
+> — the entity-state detour adds recorder latency for no benefit.
+
+## For other integrations
+
+```python
+from homeassistant.components.murdock.helpers import async_get_speaker
+
+state = await async_get_speaker(hass, device_id=device_id)
+if state and state.speaker:
+    ...
+```
+
+Returns a `SpeakerState` (or `None` when unmapped, stale, or the
+integration isn't set up). Subscribe to `SIGNAL_SPEAKER_UPDATE` via the
+dispatcher to react to changes.
+
+The deliberate design point: **read the speaker here, not from a tool
+parameter the model filled in.** The prompt line is for conversational
+tone; data integrity has to bypass the model.
+
+## Troubleshooting
+
+| Symptom | Cause |
+|---|---|
+| "Could not reach Murdock at this address" | Port 8099 not published on the add-on, or wrong host |
+| Satellite dropdown is empty | Murdock hasn't logged any recognition yet — speak once, or type the ID manually |
+| Prompt always says `unbekannt` | Satellite unmapped, or the recognition event isn't arriving: check *Settings → Home Assistant* in Murdock's Web UI (the add-on wires this via the supervisor token automatically) |
+| Speaker is right but room is wrong | Satellite mapped to the wrong `assist_satellite` entity |
+
+## Roadmap (plan phases 2–3)
+
+Learn-tool for corrections (propose/confirm across turns, role-gated),
+acoustic-coupling context prior with ducking, number entities for live
+threshold tuning, and enrollment straight from HA.

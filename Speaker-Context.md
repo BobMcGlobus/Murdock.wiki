@@ -5,6 +5,13 @@ reaches your Home Assistant conversation agent, fresh, on the right turn.
 **Settings → Speaker context to the conversation agent** offers a
 **delivery mode** dropdown. Pick the one that matches how you run Assist.
 
+> **Since 0.8.0 there is a third way that avoids the trade-off below
+> entirely: the [HA custom integration](HA-Integration).** It contributes
+> the speaker as a prompt line that Home Assistant rebuilds on *every*
+> turn, so local intent matching keeps working *and* the speaker is never
+> stale. If you can install a custom component, that's the recommended
+> route — the two modes below remain for setups that can't or won't.
+
 ## Why this is a choice (the trade-off)
 
 Home Assistant's Assist runs two stages: the **built-in intent matcher**
@@ -97,8 +104,13 @@ system, not spoken by the user."*
 
 | Your setup | Mode |
 |---|---|
+| Can install a custom component | **[HA integration](HA-Integration)** — LLM API, per turn, transcript stays clean |
 | Local intents for commands, LLM for questions | MQTT / system prompt |
 | LLM handles everything, want the speaker always fresh | Transcript augmentation |
 
-The dropdown leaves room for a third delivery mode later (e.g. an
-intent-safe side channel, should HA ever expose one).
+The third delivery mode the dropdown was left room for now exists: the
+integration's **LLM API** is the intent-safe side channel. It works
+because HA rebuilds an LLM API's prompt contribution per request, unlike
+the per-conversation `extra_system_prompt`. The dropdown setting still
+applies to the transcript itself, so you'd typically pair the integration
+with mode 1 (`none` / MQTT) and leave the transcript untouched.
