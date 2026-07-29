@@ -160,6 +160,19 @@ tone; data integrity has to bypass the model.
 | Satellite dropdown is empty | Murdock hasn't logged any recognition yet — speak once, or type the ID manually |
 | Prompt always says `unbekannt` | Satellite unmapped, or the recognition event isn't arriving: check *Settings → Home Assistant* in Murdock's Web UI (the add-on wires this via the supervisor token automatically) |
 | Speaker is right but room is wrong | Satellite mapped to the wrong `assist_satellite` entity |
+| `TypeError: '<' not supported between instances of 'str' and 'ComputedNameType'` | Integration 0.1.0 on HA 2026.7+ — update to 0.1.1 |
+
+Vocabulary mirroring is best-effort by design: if it fails, it logs and
+the speaker path keeps working. A mirroring problem should never cost you
+the integration.
+
+When changing the integration, run the API check against a real Home
+Assistant before shipping — the add-on's pytest suite cannot import
+`custom_components/` (HA needs Python 3.14, the image is on 3.11):
+
+```
+docker run --rm -v "$(pwd):/repo:ro" -w /repo murdock-ha-verify     python scripts/verify_integration_api.py
+```
 
 ## Roadmap (plan phases 2–3)
 
