@@ -141,6 +141,22 @@ manually under *Settings → STT backend → Transcript quality*.
 Turn it off in the integration's options if you'd rather curate the
 vocabulary by hand.
 
+### Seeing what was mirrored
+
+*Murdock Web UI → Settings → STT backend → Transcript quality →
+"Mirrored from Home Assistant"* lists every term the integration pushed.
+Terms **beyond the cap are greyed out**: they are stored, but not sent —
+worth knowing, because with more than ~25 exposed entities most of your
+names never reach the STT engine. The same panel shows the **effective
+prompt**, i.e. your manual terms plus the capped mirrored ones exactly as
+they go out.
+
+Same data over the API:
+
+```bash
+curl -s http://<murdock-host>:8099/api/vocabulary | jq '.term_count, .effective_prompt'
+```
+
 ## Entities
 
 Per mapped satellite:
