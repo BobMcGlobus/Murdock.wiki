@@ -170,9 +170,11 @@ When changing the integration, run the API check against a real Home
 Assistant before shipping — the add-on's pytest suite cannot import
 `custom_components/` (HA needs Python 3.14, the image is on 3.11):
 
+```bash
+docker run --rm -v "$(pwd):/repo:ro" -w /repo murdock-ha-verify python scripts/verify_integration_api.py
 ```
-docker run --rm -v "$(pwd):/repo:ro" -w /repo murdock-ha-verify     python scripts/verify_integration_api.py
-```
+
+The script's docstring contains the Dockerfile for that image.
 
 ## Roadmap (plan phases 2–3)
 
