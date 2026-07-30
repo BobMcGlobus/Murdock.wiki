@@ -98,6 +98,9 @@ Two companions for the cloud backends:
 
 ### Transcript quality tiers (all opt-in)
 
+> Full detail, including the automatic name correction added in
+> 0.8.3: [Transcript Correction](Transcript-Correction).
+
 Three independently toggleable weapons against systematic
 misrecognitions (custom names like "Fehenlichter"):
 

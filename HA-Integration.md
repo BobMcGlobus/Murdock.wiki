@@ -46,12 +46,32 @@ speaker only became visible one turn later.
 
 ## Install
 
-1. **Get the files.** Download `murdock-integration-<version>.zip` from the
+### Via HACS (recommended)
+
+The repository is HACS-ready — `hassfest` and the HACS validation action
+run on every push.
+
+1. *HACS → three-dot menu → Custom repositories*
+2. Repository `https://github.com/BobMcGlobus/Murdock`, type **Integration**
+3. Add it, then download *Murdock* from the HACS list.
+
+HACS offers the repository's release tags; those are the **add-on's**
+version numbers (`v0.8.3`, …) because add-on and integration live in one
+repository. Take the newest — the integration's own version is in its
+`manifest.json`.
+
+Updates then show up in HACS like any other integration.
+
+### Manually
+
+1. Download `murdock-integration-<version>.zip` from the
    [latest release](https://github.com/BobMcGlobus/Murdock/releases) and
    unpack it so you end up with `/config/custom_components/murdock/`.
    (Equivalent: copy that folder out of the repository.)
 
-2. **Make Murdock's API reachable.** The integration talks to Murdock's
+### Either way: two more steps
+
+1. **Make Murdock's API reachable.** The integration talks to Murdock's
    REST API over HTTP. In the add-on the Web UI port is unpublished by
    default, because ingress covers the browser:
 
@@ -61,19 +81,19 @@ speaker only became visible one turn later.
    Ingress alone is **not** enough — it authenticates browser sessions,
    not integration calls. docker-compose users already publish 8099.
 
-3. **Restart Home Assistant** (a custom component is only picked up at
+2. **Restart Home Assistant** (a custom component is only picked up at
    startup).
 
-4. **Add the integration.** *Settings → Devices & Services → Add
+3. **Add the integration.** *Settings → Devices & Services → Add
    integration → Murdock*. Enter `http://<ha-host>:8099`. The flow tests
    the connection, reads the version, and offers the satellite IDs
    Murdock has already seen in its recognition log.
 
-5. **Map your satellites.** For each Murdock satellite ID pick the
+4. **Map your satellites.** For each Murdock satellite ID pick the
    matching `assist_satellite` entity. Repeat via the *"Map another
    satellite"* checkbox.
 
-6. **Enable the LLM API.** *Settings → Voice assistants → your agent →
+5. **Enable the LLM API.** *Settings → Voice assistants → your agent →
    LLM APIs* → tick **Murdock** (next to "Assist" and any others).
 
 ## The prompt line
@@ -141,7 +161,7 @@ manually under *Settings → STT backend → Transcript quality*.
 Turn it off in the integration's options if you'd rather curate the
 vocabulary by hand.
 
-### Seeing what was mirrored
+### Seeing and curating what was mirrored
 
 *Murdock Web UI → Settings → **Transcription** → STT backend →
 Transcript quality → "Mirrored from Home Assistant"* lists every term the
@@ -151,6 +171,10 @@ worth knowing, because with more than ~25 exposed entities most of your
 names never reach the STT engine. The same panel shows the **effective
 prompt**, i.e. your manual terms plus the capped mirrored ones exactly as
 they go out.
+
+The blue chips are clickable — that is how you choose *which* terms go to
+the engine rather than accepting the automatic first 25. Full detail in
+[Transcript Correction](Transcript-Correction#picking-which-25).
 
 Same data over the API:
 
@@ -220,6 +244,15 @@ docker run --rm -v "$(pwd):/repo:ro" -w /repo murdock-ha-verify python scripts/v
 ```
 
 The script's docstring contains the Dockerfile for that image.
+
+## Icons
+
+Entity icons ship with the integration (`icons.json`). The Murdock logo on
+Home Assistant's *integrations* page comes from the
+`home-assistant/brands` repository, which only carries integrations that
+have been submitted there; the brand-sized assets are prepared in
+`custom_components/murdock/brand/` (256/512 icons, transparent), which is
+also what HACS reads for its own brands check.
 
 ## Roadmap (plan phases 2–3)
 
