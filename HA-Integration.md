@@ -143,8 +143,9 @@ vocabulary by hand.
 
 ### Seeing what was mirrored
 
-*Murdock Web UI → Settings → STT backend → Transcript quality →
-"Mirrored from Home Assistant"* lists every term the integration pushed.
+*Murdock Web UI → Settings → **Transcription** → STT backend →
+Transcript quality → "Mirrored from Home Assistant"* lists every term the
+integration pushed.
 Terms **beyond the cap are greyed out**: they are stored, but not sent —
 worth knowing, because with more than ~25 exposed entities most of your
 names never reach the STT engine. The same panel shows the **effective

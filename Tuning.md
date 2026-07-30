@@ -1,7 +1,10 @@
 # Tuning recognition
 
-All knobs live in the Web UI's Settings tab (collapsible sections) and
-take effect live — no restarts.
+All knobs live in the Web UI's Settings tab and take effect live — no
+restarts. Since 0.8.2 the tab is split into four groups (**Recognition**,
+**Transcription**, **Home Assistant**, **System**); everything on this
+page lives under *Recognition*, with the rarely-touched knobs folded into
+*Advanced* blocks inside that card.
 
 ## Verify threshold
 
