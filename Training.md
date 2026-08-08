@@ -54,3 +54,14 @@ over time — morning voice, colds, aging microphones.
   play / delete / assign it.
 - After larger changes, run **Recalibrate now** (Settings → Confidence
   calibration) — or just let the automatic background refit handle it.
+
+## Profile health
+
+The **Speakers** tab has a *Profile health* panel that turns the data
+Murdock already has into concrete advice: too few samples, poor recording
+quality, a satellite the speaker uses often but has no samples from (so
+no per-satellite profile can be built), matches passing only just, or a
+profile drifting worse over time.
+
+An empty panel is the normal state — it only speaks up when there is
+something specific to fix.

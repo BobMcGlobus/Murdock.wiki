@@ -15,6 +15,7 @@ can personalise its answers.
 | [HA Integration](HA-Integration) | The custom component: per-turn speaker via LLM API, vocabulary mirroring, sensors |
 | [MQTT Integration](MQTT-Integration) | Auto-discovery, context push, satellite identification, all topics, event payload |
 | [Speaker Context](Speaker-Context) | Getting the recognised speaker to your LLM — delivery modes and the local-intent trade-off |
+| [Experimental](Experimental) | Whisper detection, emotion detection, multiple speakers per utterance |
 | [Training](Training) | Enrolling speakers — browser, upload, and over the voice satellite |
 | [Tuning](Tuning) | Thresholds, extraction, calibration, media-restriction matrix, threshold recommendation |
 | [Backup and Restore](Backup-and-Restore) | What the ZIP contains, restore modes, secrets note |
