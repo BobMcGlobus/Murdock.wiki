@@ -76,9 +76,40 @@ whispered samples.
 - Two samples are enough (whispering varies less than normal speech);
   below that no profile is built.
 
-The samples list shows each sample's style, so a profile stays
-maintainable: delete the whispered ones and the whisper profile
-disappears with them.
+The samples list badges every whispered sample with **geflüstert**, so a
+profile stays maintainable: delete the whispered ones and the whisper
+profile disappears with them.
+
+#### Assigning from the postbox
+
+Clips assigned from *Unknown* or the recognition log are filed under the
+style they were **spoken** in, not the style you happen to be looking at:
+the clip's own whisper score decides. A whispered clip assigned to Jonas
+lands in Jonas's whisper profile and leaves his normal voiceprint alone.
+
+That is the behaviour you want by default — without it, assigning a few
+whispered clips would quietly degrade ordinary recognition. The
+assignment dialog still lets you override it to **Normale Sprache** or
+**Geflüstert** when the detector got it wrong.
+
+### Telling Home Assistant
+
+The whisper state leaves Murdock on every path, so an automation can duck
+the TTS volume without parsing JSON:
+
+| Path | What you get |
+|---|---|
+| MQTT | `binary_sensor.murdock_whispering` and `sensor.murdock_whisper_score` |
+| Integration | `binary_sensor.murdock_<satellite>_whisper` (attribute `whisper_score`) |
+| Event / REST | `whisper` and `whisper_score` in the recognition payload |
+| Conversation agent | an extra prompt line via the [Murdock LLM API](HA-Integration#llm-api) |
+
+The prompt line tells the agent to answer quietly and briefly — and
+explicitly *not* to read whispering as an instruction to keep something
+secret, which is the failure mode worth pre-empting.
+
+Whispering is reported even when the speaker is `unbekannt`. Answering
+more quietly does not depend on knowing who asked.
 
 ## Emotion detection
 

@@ -22,7 +22,10 @@ All grouped under one **Murdock** device:
 - `sensor.murdock_speaker_role` — the speaker's configured role
 - `sensor.murdock_speaker_emotion` — (experimental, usually empty)
 - `sensor.murdock_active_satellite` — which satellite the result came from
+- `sensor.murdock_whisper_score` — (experimental) measured whisper score
 - `binary_sensor.murdock_speaker_recognized` — ON/OFF
+- `binary_sensor.murdock_whispering` — (experimental) ON while the last
+  utterance was whispered, regardless of whether the speaker was known
 
 ## Topic reference
 
@@ -68,6 +71,7 @@ All grouped under one **Murdock** device:
 | `weight` | 1.0 when verified, decaying linearly to 0 at `threshold + 0.15` — how much a speaker-bound rule is trusted |
 | `uncertain` | `true` when the margin gate downgraded a match |
 | `emotion` / `emotion_confidence` | Only when emotion classification is enabled |
+| `whisper` / `whisper_score` | Whether the utterance was whispered, and the measured score (see [Whisper detection](Experimental#whisper-detection)) |
 | `ambiguities` | Sidecar hints: `[{original, alternative, kind}]`, `kind` ∈ `alternative` / `additional` / `reading` (see [Speaker Context](Speaker-Context#ambiguity-markers--inline-or-sidecar)) |
 
 Two properties worth relying on:

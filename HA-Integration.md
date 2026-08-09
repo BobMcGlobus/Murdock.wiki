@@ -189,7 +189,12 @@ Per mapped satellite:
 - `sensor.murdock_<satellite>_speaker` — state is the speaker name,
   `unsicher`, or `unbekannt`. Attributes: `confidence`, `distance`,
   `nearest_speaker`, `nearest_distance`, `margin`, `weight`, `role`,
-  `uncertain`, `reason`, `recognized_at`, `satellite_id`.
+  `uncertain`, `whisper`, `whisper_score`, `reason`, `recognized_at`,
+  `satellite_id`.
+- `binary_sensor.murdock_<satellite>_whisper` — on while the last
+  utterance there was whispered. Its own entity rather than an attribute,
+  so an automation can duck the TTS volume without templating. Attribute:
+  `whisper_score`.
 
 Proxy diagnostics:
 
