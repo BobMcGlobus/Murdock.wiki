@@ -37,11 +37,10 @@ as-is on purpose: relaxing the threshold because "it's only a whisper"
 would turn the feature into a way past the gate. Whisper is *reported*,
 not trusted.
 
-Recognising *who* whispers needs whisper-specific voice profiles — the
-same mechanism as the existing per-satellite sub-profiles, trained on
-whispered samples. Not built yet; the data is already being collected,
-since whispered utterances are marked in the recognition log and their
-audio is linked by session.
+Recognising *who* whispers is possible — see
+[Recognising who whispers](#recognising-who-whispers) below — but it
+needs a whisper profile per speaker. Without one, a whispered command is
+reported as whispered and attributed to nobody.
 
 ### Reading the score
 
