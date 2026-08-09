@@ -43,10 +43,43 @@ whispered samples. Not built yet; the data is already being collected,
 since whispered utterances are marked in the recognition log and their
 audio is linked by session.
 
-### Tuning
+### Reading the score
 
-The log marks whispered utterances, so set the threshold against real
-recordings rather than by feel. Default **0.62**; higher is stricter.
+The recognition log shows the measured score, not just a verdict:
+
+| Shown | Means |
+|---|---|
+| `geflüstert 0.87` (highlighted) | over the threshold — treated as a whisper |
+| `Flüstern 0.41` (muted) | measured, but under the bar |
+
+The muted case is the useful one for tuning: it tells you how far a real
+whisper actually landed from the threshold. Unknown samples carry the
+score too, so a quiet rejected clip is explainable.
+
+Default threshold **0.62**; higher is stricter.
+
+### Recognising who whispers
+
+Whispered speech moves the embedding far from a voiceprint built from
+normal speech, so by default a whisper comes back as `unbekannt`. Enroll
+a **whisper profile** to fix that:
+
+*Speakers → Enroll* → speaking style **Geflüstert** → record two or three
+whispered samples.
+
+- Whispered samples never enter the normal voiceprint or the
+  per-satellite profiles. Averaging in a voice with no pitch would make
+  ordinary recognition worse for everybody.
+- The whisper centroid is consulted **only** when the detector says the
+  utterance was whispered, and the threshold is unchanged. Someone who
+  never enrolled a whisper stays unknown while whispering — which is what
+  keeps this a recognition feature rather than a way past the gate.
+- Two samples are enough (whispering varies less than normal speech);
+  below that no profile is built.
+
+The samples list shows each sample's style, so a profile stays
+maintainable: delete the whispered ones and the whisper profile
+disappears with them.
 
 ## Emotion detection
 
