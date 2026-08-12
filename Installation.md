@@ -83,6 +83,38 @@ Murdock obtains its transcripts from one of three backends
 | **Voxtral** | Mistral Cloud API | model selectable: `voxtral-mini-latest` (fast) / `voxtral-small-latest` (more accurate) |
 | **OpenAI-compatible** | any `/v1/audio/transcriptions` endpoint | OpenAI (`https://api.openai.com` + `gpt-4o-transcribe`), Groq (`https://api.groq.com/openai` + `whisper-large-v3-turbo`), OpenRouter (`https://openrouter.ai` + `openai/whisper-large-v3-turbo` — deviating request format is auto-detected, and OpenRouter routes to Groq's fast inference without a Groq account), or a local server such as speaches (`http://host:8000`, key may stay empty) |
 
+### Local Parakeet
+
+A transducer (RNN-T/TDT) has no re-decode cascade and no way to
+hallucinate in silence, so its latency is bounded in a way an
+encoder-decoder's is not — for an assistant the ceiling matters more
+than the average. [`ghcr.io/achetronic/parakeet`](https://github.com/achetronic/parakeet)
+serves `parakeet-tdt-0.6b-v3` as int8 ONNX behind
+`/v1/audio/transcriptions`:
+
+```bash
+docker run -d --name parakeet -p 5092:5092 ghcr.io/achetronic/parakeet:latest
+```
+
+**Do not mount `/models`** — the models are baked into the image, and a
+bind mount hides them (`config.json: no such file or directory`). Then
+point the OpenAI-compatible backend at `http://host:5092`, model
+`parakeet-tdt-0.6b-v3`, key empty unless you set `PARAKEET_API_KEY`.
+
+Measured on CPU with 3.4 s of audio: ~260–290 ms, spread 1.12× between
+best and worst run.
+
+### Language
+
+Home Assistant forwards whatever the pipeline is configured with, often
+a full tag like `de-DE`, while these endpoints document ISO-639-1. Tags
+are reduced to their primary subtag automatically, and the **STT
+language** setting fills in when Home Assistant sends nothing at all.
+
+This matters more than it sounds: an endpoint that cannot place the
+language does not fail, it guesses — and nearly all of them guess
+English. A German sentence then comes back as fluent English nonsense.
+
 Two companions for the cloud backends:
 
 - **Local fallback** — when the cloud call fails (internet down,

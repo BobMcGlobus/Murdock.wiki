@@ -57,6 +57,22 @@ score too, so a quiet rejected clip is explainable.
 
 Default threshold **0.62**; higher is stricter.
 
+### A noisy room used to fake it
+
+Until 0.8.9 a running fan or air conditioner could push ordinary speech
+over the bar — one install saw 0.78 on a normally spoken sentence. The
+cause was frame selection, not acoustics: the silence floor was a fixed
+level that room noise sits above, so the noise frames counted as speech
+and, having no periodicity, dragged the voicing measure down.
+
+The activity bar now rises with the room's own noise floor, and the
+voicing measure is weighted by energy rather than counting frames, so a
+long tail of barely-audible frames cannot outvote a few loud voiced
+syllables. The same voice reads the same in any room.
+
+If a score still looks wrong, the clip is in the recognition log with
+its number — that is the evidence to tune against.
+
 ### Recognising who whispers
 
 Whispered speech moves the embedding far from a voiceprint built from
