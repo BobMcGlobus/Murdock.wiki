@@ -146,6 +146,36 @@ max: 20
 Both automations are generated with your topic prefix in the Web UI's
 **MQTT** card.
 
+## Ducking media while a satellite listens
+
+Murdock deliberately does **not** do this. It only ever sees audio after
+the wake word has already fired, so ducking from here would ramp the
+volume down during your first word — too late to help recognition, and
+loudest exactly when it is most in the way.
+
+Home Assistant's own `assist_satellite` entity flips to `listening` the
+moment the wake word lands, which is the right trigger. A blueprint
+ships with the repo:
+
+[**Import: Murdock — duck media while Assist is listening**](https://github.com/BobMcGlobus/Murdock/blob/main/blueprints/murdock_duck_media.yaml)
+
+Pick the satellite, pick the media players in that room, choose how far
+to duck. One automation per room.
+
+Three properties worth knowing:
+
+- **Only the volume is touched.** Playback state is left alone on
+  purpose — restoring a snapshot could resume something you paused
+  during the conversation.
+- **A safety timeout restores the volume** even if the satellite never
+  reports idle, so a crashed pipeline cannot leave a room quiet forever.
+- **`mode: restart`**, so a second wake word while the assistant is
+  still answering resets the timer instead of queueing a second restore.
+
+The volume comes back when the satellite returns to `idle`, which is
+after the spoken answer — so the room stays quiet while the assistant
+talks, not just while it listens.
+
 ## Debugging
 
 `GET /api/settings/mqtt-context` (or via the add-on ingress) shows the
