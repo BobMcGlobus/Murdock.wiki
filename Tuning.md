@@ -108,3 +108,38 @@ embedding consistency, centroid fit) drives auto-enroll's smart
 replacement. The component weights are tunable under **Sample quality
 (advanced)** — defaults are sensible; touch only if your environment
 skews one component (e.g. a permanently noisy room tanking SNR).
+
+## Turning down false wakes
+
+Three settings, in the order they are worth reaching for.
+
+**Cancel phrases** (Recognition → advanced). Saying one of them drops the
+turn — for a wake word that fired on a phone call or the television. The
+phrase has to *lead* the utterance, so "kein Abbruch nötig" is still a
+normal request, and a mangled "Abruch" is matched phonetically. Where the
+upstream sends interim results it is caught mid-sentence, before the
+command it was never meant to carry gets acted on. Empty disables it.
+
+**Give up after silence** (Recognition → advanced, default 3 s). Ends a
+turn in which nobody said anything. It only triggers when essentially no
+speech was detected, so drawing breath before speaking never costs the
+turn.
+
+**Liveness bar while media plays** (Recognition → advanced, default
++0.15). A playing TV is exactly when a marginal liveness score is most
+likely to *be* the TV, so the bar rises with the room.
+
+Neither of the first two can shorten the recording — Home Assistant's
+pipeline decides when to stop sending audio, and its own silence
+detection is the knob for that. What they skip is the transcript, the
+conversation agent and the spoken reply, which is the part that makes a
+phantom trigger feel like a malfunction.
+
+### What none of this fixes
+
+A wake word that fires while you are talking to somebody else is real,
+live, human speech. No acoustic measure separates "a person is speaking"
+from "a person is speaking, but not to you" — the liveness heuristic in
+particular scores a good loudspeaker highly, because reproducing those
+properties is exactly what a good loudspeaker does. Cancel phrases are
+the honest answer there today.
