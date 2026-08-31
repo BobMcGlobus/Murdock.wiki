@@ -83,6 +83,22 @@ Murdock obtains its transcripts from one of three backends
 | **Voxtral** | Mistral Cloud API | model selectable: `voxtral-mini-latest` (fast) / `voxtral-small-latest` (more accurate) |
 | **OpenAI-compatible** | any `/v1/audio/transcriptions` endpoint | OpenAI (`https://api.openai.com` + `gpt-4o-transcribe`), Groq (`https://api.groq.com/openai` + `whisper-large-v3-turbo`), OpenRouter (`https://openrouter.ai` + `openai/whisper-large-v3-turbo` — deviating request format is auto-detected, and OpenRouter routes to Groq's fast inference without a Groq account), or a local server such as speaches (`http://host:8000`, key may stay empty) |
 
+### Home Assistant Cloud (and any other STT entity)
+
+Cloud transcription is not a Wyoming service and has no API of its own,
+so it cannot be reached the way the other backends are. It is, however,
+an ordinary `stt.*` entity, and Home Assistant exposes every such entity
+over `POST /api/stt/{entity_id}` — the endpoint its own frontend uses.
+
+Pick the **Home Assistant STT entity** backend and enter the entity, e.g.
+`stt.home_assistant_cloud`. It uses the URL and token already configured
+under *Home Assistant*, so nothing else is needed.
+
+The same route reaches every other STT entity in the instance — a
+Whisper add-on, anything an integration provides. One thing it will not
+do is point at Murdock's own entity: the request would come straight
+back here, and that is refused rather than allowed to recurse.
+
 ### Local Parakeet
 
 A transducer (RNN-T/TDT) has no re-decode cascade and no way to
