@@ -8,6 +8,7 @@ to rebuild a deployment:
 murdock_backup_YYYYMMDD_HHMMSS.zip
 ├── manifest.json            # version, counts, includes_settings
 ├── settings.json            # full settings table (see below)
+├── stt_services.json        # speech-to-text services, keys included
 └── speakers/
     └── <name>/
         ├── speaker.json     # name, role, HA user id, sample metadata
@@ -16,12 +17,13 @@ murdock_backup_YYYYMMDD_HHMMSS.zip
 
 `settings.json` covers: verify threshold (global + per-satellite),
 extraction & calibration settings (including the fitted parameters),
-unknown-logging, auto-enroll, quality weights, upstream URI override,
+unknown-logging, auto-enroll, quality weights, the speech-to-text roles,
 MQTT configuration, HA REST configuration, the media-restriction matrix
 and advertised languages.
 
 > **⚠ Secrets:** the settings dump includes your configured
-> credentials — HA long-lived token, MQTT password, Mistral API key —
+> credentials — HA long-lived token, MQTT password, and in
+> `stt_services.json` every speech-to-text service's API key —
 > so a restore works without re-entering them. Treat the ZIP like a
 > password file.
 

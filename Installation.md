@@ -10,9 +10,10 @@ same image, same Web UI, same database layout.
 2. Refresh the store, open **Murdock**, click **Install** (the image is
    built locally on first install — give it a few minutes).
 3. **Configuration** tab:
-   - `stt_backend`: `upstream` (local Wyoming STT) or `voxtral`
-     (Mistral Cloud, needs `mistral_api_key`)
-   - `upstream_uri`: your STT server, e.g. `tcp://core-whisper:10300`
+   - `stt_backend` / `upstream_uri`: only seed the **first**
+     speech-to-text service on the first start — e.g. `upstream` and
+     `tcp://core-whisper:10300`. Afterwards services are managed in the
+     Web UI (see below), and these options have no effect.
    - `mqtt_enabled`: leave `true` — with the Mosquitto add-on installed
      the broker is **auto-wired** (host, port, credentials), nothing to
      enter.
@@ -72,16 +73,48 @@ missing.
 3. Set up the [MQTT integration](MQTT-Integration) for the speaker
    sensors and context push.
 
-## STT backends
+## Speech-to-text services
 
-Murdock obtains its transcripts from one of three backends
-(**Settings → STT backend** in the Web UI):
+Since 0.11 every transcription engine is a named **service** under
+**Settings → Transcription → Speech-to-text services**, set up once with
+its own address, key, model and optional timeout. Switching engines is a
+click, not retyping credentials. Four types exist:
 
-| Backend | What it is | Notes |
+| Type | What it is | Notes |
 |---|---|---|
-| **Upstream (Wyoming)** | any Wyoming STT server (faster-whisper, wyoming-whisper, …) | streams live while you speak — lowest latency, fully local |
-| **Voxtral** | Mistral Cloud API | model selectable: `voxtral-mini-latest` (fast) / `voxtral-small-latest` (more accurate) |
-| **OpenAI-compatible** | any `/v1/audio/transcriptions` endpoint | OpenAI (`https://api.openai.com` + `gpt-4o-transcribe`), Groq (`https://api.groq.com/openai` + `whisper-large-v3-turbo`), OpenRouter (`https://openrouter.ai` + `openai/whisper-large-v3-turbo` — deviating request format is auto-detected, and OpenRouter routes to Groq's fast inference without a Groq account), or a local server such as speaches (`http://host:8000`, key may stay empty) |
+| **Wyoming server** | any Wyoming STT server (Kroko, faster-whisper, Parakeet bridge, …) | as main it streams live while you speak — lowest latency, fully local |
+| **Voxtral** | Mistral Cloud API | `voxtral-mini-latest` (fast) / `voxtral-small-latest` (more accurate) |
+| **OpenAI-compatible** | any `/v1/audio/transcriptions` endpoint | OpenAI (`https://api.openai.com` + `gpt-4o-transcribe`), Groq (`https://api.groq.com/openai` + `whisper-large-v3-turbo`), OpenRouter (`https://openrouter.ai` + `openai/whisper-large-v3-turbo` or `microsoft/mai-transcribe-2` — the deviating request format is auto-detected), or a local server such as speaches (`http://host:8000`, key may stay empty) |
+| **Home Assistant STT entity** | any `stt.*` entity, including Home Assistant Cloud | see below |
+
+Each service takes one or more **roles**:
+
+- **Main** — exactly one. It answers Home Assistant.
+- **Fallback** — an ordered chain, tried when the main fails. A local
+  service at the end is the offline fallback: when a service that needs
+  the internet cannot even be reached, the remaining internet fallbacks
+  are skipped instead of each burning its own timeout, and the chain
+  goes straight to the local ones. With **"Ask the fallbacks when the
+  main heard nothing"** (on by default) an empty answer goes down the
+  chain too — an unsure engine returns nothing rather than guessing.
+- **Shadow** — any number, for comparison. Shadows transcribe the same
+  recording only *after* the answer has gone out, one after another,
+  so they never compete with the main for the network or the CPU and
+  never skew each other's timings. Every shadow's transcript, time or
+  error appears under the utterance in the recognition log, differing
+  readings highlighted.
+
+The **Test** button asks a Wyoming server or Home Assistant what it
+supports, without transcribing anything, and warns when your language
+is missing. HTTP APIs have no such call, so they get one second of
+silence — the smallest request that proves key, model and address, and
+billed like any short request. The test uses what is in the form, so it
+works before saving; an empty key field means the stored key.
+
+Upgrading from an earlier version converts the old settings once: the
+backend becomes the main, the local fallback a Wyoming fallback, the A/B
+shadow a shadow — and, if "let the shadow answer when the primary heard
+nothing" was on, a fallback as well. The dual transcript is gone.
 
 ### Home Assistant Cloud (and any other STT entity)
 
@@ -90,7 +123,7 @@ so it cannot be reached the way the other backends are. It is, however,
 an ordinary `stt.*` entity, and Home Assistant exposes every such entity
 over `POST /api/stt/{entity_id}` — the endpoint its own frontend uses.
 
-Pick the **Home Assistant STT entity** backend and enter the entity, e.g.
+Add a **Home Assistant STT entity** service with the entity, e.g.
 `stt.home_assistant_cloud`. It uses the URL and token already configured
 under *Home Assistant*, so nothing else is needed.
 
@@ -114,7 +147,7 @@ docker run -d --name parakeet -p 5092:5092 ghcr.io/achetronic/parakeet:latest
 
 **Do not mount `/models`** — the models are baked into the image, and a
 bind mount hides them (`config.json: no such file or directory`). Then
-point the OpenAI-compatible backend at `http://host:5092`, model
+add an OpenAI-compatible service at `http://host:5092`, model
 `parakeet-tdt-0.6b-v3`, key empty unless you set `PARAKEET_API_KEY`.
 
 Measured on CPU with 3.4 s of audio: ~260–290 ms, spread 1.12× between
@@ -131,25 +164,12 @@ This matters more than it sounds: an endpoint that cannot place the
 language does not fail, it guesses — and nearly all of them guess
 English. A German sentence then comes back as fluent English nonsense.
 
-Two companions for the cloud backends:
-
-- **Local fallback** — when the cloud call fails (internet down,
-  provider outage), the buffered audio is transcribed one-shot over the
-  Wyoming upstream instead of returning an empty transcript. Opt-in;
-  needs a reachable `upstream_uri`.
-- **A/B shadow engine** — transcribe every utterance with a *second*
-  engine in the background (another Wyoming server, another Voxtral
-  model, or another OpenAI-compatible endpoint). The shadow result is
-  never returned to Home Assistant — it appears next to the primary
-  transcript in the recognition log, with differing results highlighted,
-  so you can compare two engines on your real commands before switching.
-
 ### Transcript quality tiers (all opt-in)
 
 > Full detail, including the automatic name correction added in
 > 0.8.3: [Transcript Correction](Transcript-Correction).
 
-Three independently toggleable weapons against systematic
+Two independently toggleable weapons against systematic
 misrecognitions (custom names like "Fehenlichter"):
 
 1. **Custom vocabulary** — your terms are sent to whisper-family cloud
@@ -161,13 +181,6 @@ misrecognitions (custom names like "Fehenlichter"):
    HA's local intent matching working), `Bad-Lightstrip ~> Bed-Lightstrip`
    annotates the transcript with `[oder: …]` for an LLM agent.
    Case-insensitive, word-boundary matching; `#` comments.
-3. **Dual transcript** — requires a configured shadow engine: the shadow
-   runs *blocking* in parallel and both readings are merged, marking
-   disagreements inline as `primary [oder: shadow]`. Engines fail on
-   different words, so the union beats either alone. Costs the slower
-   engine's latency (shadow capped at 6 s) and breaks rigid intent
-   matching — for LLM setups. The dictionary is applied to both sides
-   *before* the merge, so corrected terms produce no false disagreement.
 
 ## Env vars (bootstrap only)
 
@@ -177,9 +190,9 @@ database:
 | Variable | Default | Description |
 |---|---|---|
 | `LISTEN_URI` | `tcp://0.0.0.0:10350` | Wyoming bind address |
-| `UPSTREAM_URI` | `tcp://localhost:10300` | Upstream STT engine |
+| `UPSTREAM_URI` | `tcp://localhost:10300` | seeds the first Wyoming service on a fresh install |
 | `WEB_PORT` | `8099` | Web UI port |
-| `STT_BACKEND` | `upstream` | `upstream` or `voxtral` |
+| `STT_BACKEND` | `upstream` | kind of the first service on a fresh install (`upstream`, `voxtral`, `openai`, `ha`) |
 | `MQTT_*` | — | broker bootstrap (host, port, username, password) |
 | `ADVERTISED_LANGUAGES` | — | e.g. `de,en`; empty = auto-detect |
 | `LOG_LEVEL` | `info` | `debug` / `info` / `warning` / `error` |

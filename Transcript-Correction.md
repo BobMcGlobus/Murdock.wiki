@@ -1,7 +1,7 @@
 # Getting names right
 
 Your STT engine has never seen "Bett-Lightstrip". Murdock has: the Home
-Assistant registry tells it exactly which names exist. Four mechanisms use
+Assistant registry tells it exactly which names exist. Three mechanisms use
 that knowledge, in this order.
 
 | Stage | When | Works with |
@@ -9,10 +9,9 @@ that knowledge, in this order.
 | 1. Bias prompt | before transcription | OpenAI-compatible backends only |
 | 2. Correction dictionary | after transcription, exact rules | every backend |
 | 3. **Automatic name correction** | after transcription, fuzzy | every backend |
-| 4. Dual-transcript merge | after transcription, two engines | needs a shadow engine |
 
 All of them are off by default and configured under *Settings →
-Transcription → STT backend*.
+Transcription → Transcript quality*.
 
 ## 1. Bias prompt — the weakest link, know its limits
 
@@ -22,14 +21,14 @@ prompt field:
 
 | Backend | Prompt sent? |
 |---|---|
-| **upstream** (Wyoming, the default) | ✗ no prompt field exists |
+| **Wyoming** | ✗ no prompt field exists |
 | **voxtral** | ✗ Mistral doesn't document one |
 | **openrouter** | ✗ its request shape has no place for it |
 | openai / groq / speaches | ✓ |
 
 Before 0.8.3 this was the *main* use of the mirrored vocabulary, which
 means on a default install it did nothing at all. The Web UI now says so
-explicitly when the active backend ignores the prompt.
+explicitly when the main service ignores the prompt.
 
 The list is capped at **25 mirrored terms**, because a long list makes the
 engine hallucinate those names into noisy audio. Your own terms are never
@@ -37,7 +36,7 @@ capped.
 
 ### Picking which 25
 
-*Settings → Transcription → STT backend → Transcript quality* shows every
+*Settings → Transcription → Transcript quality* shows every
 mirrored term as a chip:
 
 - **Red chips** are your own terms — always sent. Add one with the input
@@ -129,11 +128,3 @@ Start with the defaults. If corrections you want aren't happening, lower
 *Minimum similarity* in 0.02 steps and watch the recognition log. If
 something gets replaced that shouldn't, raise *Minimum lead* first — that
 targets ambiguity specifically, rather than making everything stricter.
-
-## 4. Dual transcript
-
-Two engines on the same audio, disagreements surfaced as alternatives.
-Costs the latency of the slower engine — since 0.8.2 the recognition log
-shows both engines' times so you can judge whether that's worth it. See
-[Speaker Context](Speaker-Context#ambiguity-markers--inline-or-sidecar)
-for where the markers end up.

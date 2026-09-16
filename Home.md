@@ -11,7 +11,7 @@ can personalise its answers.
 | Page | What's in it |
 |---|---|
 | [Installation](Installation) | HA add-on and docker-compose setup |
-| [Transcript Correction](Transcript-Correction) | Getting names right — bias prompt, correction dictionary, automatic name correction, dual transcript |
+| [Transcript Correction](Transcript-Correction) | Getting names right — bias prompt, correction dictionary, automatic name correction |
 | [HA Integration](HA-Integration) | The custom component: per-turn speaker via LLM API, vocabulary mirroring, sensors |
 | [MQTT Integration](MQTT-Integration) | Auto-discovery, context push, satellite identification, all topics, event payload |
 | [Speaker Context](Speaker-Context) | Getting the recognised speaker to your LLM — delivery modes and the local-intent trade-off |

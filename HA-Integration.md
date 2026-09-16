@@ -156,14 +156,14 @@ Murdock stores each push as a **versioned snapshot** and keeps using the
 latest one when HA is unreachable — source, not dependency. The terms
 feed the STT vocabulary prompt (capped at 25, priority: entity names →
 aliases → areas → floors) and are combined with anything you typed
-manually under *Settings → STT backend → Transcript quality*.
+manually under *Settings → Transcription → Transcript quality*.
 
 Turn it off in the integration's options if you'd rather curate the
 vocabulary by hand.
 
 ### Seeing and curating what was mirrored
 
-*Murdock Web UI → Settings → **Transcription** → STT backend →
+*Murdock Web UI → Settings → **Transcription** →
 Transcript quality → "Mirrored from Home Assistant"* lists every term the
 integration pushed.
 Terms **beyond the cap are greyed out**: they are stored, but not sent —
