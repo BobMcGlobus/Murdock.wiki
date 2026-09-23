@@ -34,5 +34,5 @@ can personalise its answers.
 A known speaker's command is forwarded to the STT engine; the speaker
 name, role and a **calibrated confidence** appear as auto-discovered
 `sensor.murdock_*` entities. An unknown voice gets an empty transcript
-(blocked) and its audio lands in the *Unknown voices* postbox for review
-and one-click training.
+(blocked), and the **recognition log** keeps its recording so it can be
+listened to and assigned to a speaker in one click.

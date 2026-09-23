@@ -10,13 +10,10 @@ No microphone, no files — just talk:
 1. Optionally pre-create the speaker: **Speakers → Create speaker (no
    samples)**.
 2. Speak 5–10 normal commands to your satellite. With no (or no
-   matching) speaker, each utterance is captured to the **Unknown
-   voices** tab.
+   matching) speaker, each utterance is captured for training.
 3. Assign them:
-   - **Unknown voices** tab → *Clusters* groups recordings of the same
-     voice → assign the whole cluster in one click, or
-   - **Recognition log** → blocked entries have an **Add to speaker**
-     button, or
+   - **Recognition log** → blocked entries carry their recording and an
+     **Add to speaker** button, or
    - **Voice map** → click a gray cross → *Assign*.
 4. Done — the centroid builds automatically. Lower the verify threshold
    back to ~0.30 if you raised it for bootstrapping (you don't need to:

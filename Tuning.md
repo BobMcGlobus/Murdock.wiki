@@ -6,6 +6,31 @@ restarts. Since 0.8.2 the tab is split into four groups (**Recognition**,
 page lives under *Recognition*, with the rarely-touched knobs folded into
 *Advanced* blocks inside that card.
 
+## Listening to what was actually said
+
+A transcript you disagree with has two possible causes — the audio was
+already bad, or the engine misread good audio — and the text alone
+cannot tell you which. The **recognition log** therefore keeps two
+recordings of the newest utterances:
+
+- **Microphone** — the untouched capture, exactly as it arrived.
+- **Sent to the service** — the conditioned copy, present only when
+  *Condition audio before upload* changed anything.
+
+Play them against the transcript. If the recording is clear and the
+transcript is not, the engine is the problem: compare a shadow service's
+reading of the same utterance, which the log shows underneath. If the
+recording itself is quiet, clipped or full of room noise, no engine will
+save it — move the satellite, or switch on the upload conditioning so a
+quiet utterance reaches the service at a usable level.
+
+How many utterances keep their audio is set in the log (20 by default,
+roughly 200 kB each; 0 stores nothing). The add-on log also reports how
+much audio each session actually received, e.g. `3.10s audio in 3.30s
+stream (94%)` — a figure far below 100% means audio was lost on the way
+in, which no transcript can recover from.
+
+
 ## Verify threshold
 
 The core decision: maximum cosine **distance** for a match (0 =
