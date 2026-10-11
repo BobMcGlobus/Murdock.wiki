@@ -97,12 +97,23 @@ Each service takes one or more **roles**:
   goes straight to the local ones. With **"Ask the fallbacks when the
   main heard nothing"** (on by default) an empty answer goes down the
   chain too — an unsure engine returns nothing rather than guessing.
+- **Patience** — how long a cloud main may take before the first
+  fallback answers instead (*For all services*, default 2.5 s). A local
+  first fallback is asked in parallel right away, so its answer is ready
+  when the patience runs out; a remote one is only asked then. A slow
+  main therefore costs the patience, not its timeout plus the fallback —
+  the difference between an answer and Home Assistant giving up on the
+  turn. 0 restores waiting for the main's full timeout.
 - **Shadow** — any number, for comparison. Shadows transcribe the same
   recording only *after* the answer has gone out, one after another,
   so they never compete with the main for the network or the CPU and
   never skew each other's timings. Every shadow's transcript, time or
   error appears under the utterance in the recognition log, differing
   readings highlighted.
+
+Each service shows what it measured on your own utterances over the
+last seven days — p50, p95 and error rate — which is what the choice of
+main should rest on.
 
 The **Test** button asks a Wyoming server or Home Assistant what it
 supports, without transcribing anything, and warns when your language

@@ -25,10 +25,33 @@ save it — move the satellite, or switch on the upload conditioning so a
 quiet utterance reaches the service at a usable level.
 
 How many utterances keep their audio is set in the log (20 by default,
-roughly 200 kB each; 0 stores nothing). The add-on log also reports how
-much audio each session actually received, e.g. `3.10s audio in 3.30s
-stream (94%)` — a figure far below 100% means audio was lost on the way
-in, which no transcript can recover from.
+roughly 200 kB each; 0 stores nothing).
+
+## Audio arriving slower than real time
+
+Every session's AudioStop line in the add-on log says how the audio
+arrived:
+
+```
+AudioStop from HA — 2.25s audio in 8.29s stream (27%), 225 chunks,
+longest gap 1840ms, slowest chunk 0.4ms, loop lag 12ms
+```
+
+Far below 100 % means the stream ran behind real time, and Home
+Assistant's end-of-speech detection — which runs on the same stream —
+ran behind with it: long listening phases, turns cut at the 15-second
+limit. The other figures say whose fault it was:
+
+- **loop lag / slowest chunk high** (hundreds of ms): Murdock's event
+  loop was busy and stopped reading. Look for a `Event loop held … by …`
+  warning just before; it names what held it.
+- **both low, longest gap high**: Murdock read every chunk the moment it
+  came — the audio itself arrived late. Home Assistant was busy, or the
+  satellite's network link is weak; compare the satellites, since the
+  recognition log records the figures per utterance and marks late audio
+  with a badge.
+
+Below 80 % the add-on log also prints a warning naming the side.
 
 
 ## Verify threshold

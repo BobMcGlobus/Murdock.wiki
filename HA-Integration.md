@@ -89,6 +89,13 @@ Updates then show up in HACS like any other integration.
    the connection, reads the version, and offers the satellite IDs
    Murdock has already seen in its recognition log.
 
+   For the add-on, the address you enter only has to work once: Murdock
+   reports its own hostname on the Supervisor's Docker network (e.g.
+   `http://9a87bc67-murdock:8099`), and the integration switches to it as
+   soon as it answers there. That avoids resolving `homeassistant.local`
+   over mDNS from inside the Core container, which is slow and now and
+   then fails. Entities keep their ids across the switch.
+
 4. **Map your satellites.** For each Murdock satellite ID pick the
    matching `assist_satellite` entity. Repeat via the *"Map another
    satellite"* checkbox.
@@ -198,7 +205,10 @@ Per mapped satellite:
 
 Proxy diagnostics:
 
-- `binary_sensor.murdock_connection`
+- `binary_sensor.murdock_connection` — polled every minute; it only
+  goes off after three failed polls in a row, and never while
+  recognitions are arriving. The reason is logged under
+  `custom_components.murdock`.
 - `sensor.murdock_last_recognition` (timestamp)
 - `sensor.murdock_vocabulary_version`
 
